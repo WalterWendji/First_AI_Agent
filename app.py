@@ -30,18 +30,11 @@ def get_access_token():
 @tool
 def get_cheapest_flights(start_location:str, destination_location:str, departure_day:str)-> dict: #it's import to specify the return type
     #Keep this format for the description / args / args description but feel free to modify the tool
-    """A tool that search for the 3 cheapest flights using Amadeus API.
+    """A tool that searches for the 3 cheapest flights using Amadeus API.
     Args:
-        start_location: The place from which the flight will be taken
-        destination_location: The place of arrival
-        departure_day: The day when the flight will be taken. If no day is provided take the current day by default.
-    Variables:
-        company_name: The airport or company name that offers the flight. You will fetch this info from the website
-        departure_time: The time when the plane will take off.
-        arrival_time: The time when the plan will land
-        price: The price of the flight ticket
-        booking_link: Link of the website or the company that offers the flight.
-        passenger: number of passengers. If no passenger has been mentioned take 1 as default.
+        start_location: The place from which the flight will be taken (IATA code, e.g., 'JFK')
+        destination_location: The place of arrival (IATA code, e.g., 'LAX')
+        departure_day: The day when the flight will be taken (YYYY-MM-DD). If no day is provided, take the current day.
     Returns:
         dict: JSON with the 3 cheapest flights
     """
@@ -88,7 +81,7 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
             "booking_link": None #Amadeus doesn't five direct booking links. So you can search in internet for the booking link
         })
 
-        flights = sorted(flights, key=lambda f: f["price"])[:3]
+    flights = sorted(flights, key=lambda f: f["price"])[:3]
     return {"flights": flights}
 
 @tool
