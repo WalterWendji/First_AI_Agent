@@ -28,7 +28,7 @@ def get_access_token():
     
 # Below is an example of a tool that does nothing. Amaze us with your creativity !
 @tool
-def get_cheapest_flights(start_location:str, destination_location:str, departure_day:str)-> str: #it's import to specify the return type
+def get_cheapest_flights(start_location:str, destination_location:str, departure_day:str)-> dict: #it's import to specify the return type
     #Keep this format for the description / args / args description but feel free to modify the tool
     """A tool that search for the 3 cheapest flights using Amadeus API.
     Args:
@@ -45,7 +45,9 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
     Returns:
         dict: JSON with the 3 cheapest flights
     """
-    departure_day = datetime.date.today() 
+    if not departure_day:
+        departure_day = datetime.date.today().isoformat()
+        
     token = get_access_token()
     url = "https://test.api.amadeus.com/v2/shopping/flight-offers"
     headers = {"Authorization": f"Bearer {token}"}
@@ -66,18 +68,24 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
     flights =  []
     for offer in data.get("data", []):
         price = offer["price"]["total"]
-        itinerary = offer["itineraries"][0]["segments"]
-        airline = itinerary["carrierCode"]
+
+        segments = offer["itineraries"][0]["segments"]
+        first_segment = segments[0]
+        last_segment = segments[-1]
+        
+        #itinerary = offer["itineraries"][0]["segments"]
+        #airline = itinerary["carrierCode"]
         departure_time = itinerary["departure"]["at"]
         arrival_time = itinerary["arrival"]["at"]
 
         flights.append({
-            "airline": ailrine,
+            "airline": airline,
             "price": float(price),
-            "currency": departure_time,
-            "arrival_time": arrival_time,
+            "currency": "USD",
+            "departure_time": first_segment["departure"]["at"],
+            "arrival_time": last_segment["arrival"]["at"],
             "duration": offer["itineraries"][0]["duration"],
-            "booking_ling": None #Amadeus doesn't five direct booking links. So you can search in internet for the booking link
+            "booking_link": None #Amadeus doesn't five direct booking links. So you can search in internet for the booking link
         })
 
         flights = sorted(flights, key=lambda f: f["price"])[:3]
@@ -100,7 +108,6 @@ def get_current_time_in_timezone(timezone: str) -> str:
 
 final_answer = FinalAnswerTool()
 web_search = DuckDuckGoSearchTool()
-get_three_cheapest_flights = get_cheapest_flights("","","")
 # If the agent does not answer, the model is overloaded, please use another model or the following Hugging Face Endpoint that also contains qwen2.5 coder:
 # model_id='https://pflgm2locj2t89co.us-east-1.aws.endpoints.huggingface.cloud' 
 
@@ -120,7 +127,7 @@ with open("prompts.yaml", 'r') as stream:
     
 agent = CodeAgent(
     model=model,
-    tools=[final_answer, get_three_cheapest_flights], ## add your tools here (don't remove final answer)
+    tools=[final_answer, get_cheapest_flights], ## add your tools here (don't remove final answer)
     max_steps=6,
     verbosity_level=1,
     grammar=None,
