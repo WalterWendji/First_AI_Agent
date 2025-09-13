@@ -60,7 +60,7 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
     }
 
     response = requests.get(url, headers=headers, params=params)
-    reponse.raise_for_status()
+    response.raise_for_status()
     data = response.json()
 
     flights =  []
