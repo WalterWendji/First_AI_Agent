@@ -76,7 +76,7 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
             "booking_ling": None #Amadeus doesn't five direct booking links. So you can search in internet for the booking link
         })
 
-        flights = sorted(flights, key=lamda f: f["price"])[:3]
+        flights = sorted(flights, key=lambda f: f["price"])[:3]
     return {"flights": flights}
 
 @tool
