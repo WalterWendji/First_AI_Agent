@@ -68,7 +68,7 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
         
 
         flights.append({
-            "airline": airline,
+            "airline": first_segment["carrierCode"],
             "price": float(price),
             "currency": "USD",
             "departure_time": first_segment["departure"]["at"],
