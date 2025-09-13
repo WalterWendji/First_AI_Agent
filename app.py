@@ -6,14 +6,27 @@ import yaml
 from tools.final_answer import FinalAnswerTool
 
 from Gradio_UI import GradioUI
-AMADEUS_CLIENT_ID=""
-AMADEUS_CLIENT_SECRET=""
+
+def get_access_token():
+    """
+        Authenticate with Amadeus API and return an access token.
+    """
+    url="https://test.api.amadeus.com/v1/security/oauth2/token"
+    payload = {
+        "grant_type": "client_credentials",
+        "client_id": AMADEUS_CLIENT_ID,
+        "client_secret": AMADEUS_CLIENT_SECRET
+    }
+    response = request.post(url, data=payload)
+    response.raise_for_status()
+    return response.json()["access_token"]
+
+    
 # Below is an example of a tool that does nothing. Amaze us with your creativity !
 @tool
 def get_cheapest_flights(start_location:str, destination_location:str, departure_day:str)-> str: #it's import to specify the return type
     #Keep this format for the description / args / args description but feel free to modify the tool
-    """A tool that search through Internet  and return the actual 3 cheapest 
-    flight on a given day from a point A(start_location) to a point B(destination_location). Indicate the flight price ticket for this travel.
+    """A tool that search for the 3 cheapest flights using Amadeus API.
     Args:
         start_location: The place from which the flight will be taken
         destination_location: The place of arrival
@@ -28,9 +41,43 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
     Returns:
         dict: JSON with the 3 cheapest flights
     """
-    departure_day = datetime.date.today()
-    
-    return f"The cheapest flights on {departure_day} from {start_location} to {destination_location} are: \n - {company_name}, {price}. Departure: {departure_time} arrival: {arrival_time} ! Link to book the flight: {booking_link} \n - {company_name}, {price}. Departure: {departure_time} arrival: {arrival_time} ! Link to book the flight: {booking_link} "
+    departure_day = datetime.date.today() 
+    token = get_access_token()
+    url = "https://test.api.amadeus.com/v2/shopping/flight-offers"
+    headers = {"Authorization": f"Bearer {token}"}
+
+    params = {
+        "originLocationCode": start_location,
+        "destinationLocationCode": destination_location,
+        "departureDate": departure_day,
+        "adults": 1,
+        "max": 3,
+        "currencyCode": "USD"
+    }
+
+    response = requests.get(url, headers=headers, params=params)
+    reponse.raise_for_status()
+    data = response.json()
+
+    flights =  []
+    for offer in data.get("data", []):
+        price = offer["price"]["total"]
+        itinerary = offer["itineraries"][0]["segments"]
+        airline = itinerary["carrierCode"]
+        departure_time = itinerary["departure"]["at"]
+        arrival_time = itinerary["arrival"]["at"]
+
+        flights.append({
+            "airline": ailrine,
+            "price": float(price),
+            "currency": departure_time,
+            "arrival_time": arrival_time,
+            "duration": offer["itineraries"][0]["duration"],
+            "booking_ling": None #Amadeus doesn't five direct booking links. So you can search in internet for the booking link
+        })
+
+        flights = sorted(flights, key=lamda f: f["price"])[:3]
+    return {"flights": flights}
 
 @tool
 def get_current_time_in_timezone(timezone: str) -> str:
@@ -46,7 +93,6 @@ def get_current_time_in_timezone(timezone: str) -> str:
         return f"The current local time in {timezone} is: {local_time}"
     except Exception as e:
         return f"Error fetching time for timezone '{timezone}': {str(e)}"
-
 
 final_answer = FinalAnswerTool()
 
