@@ -66,10 +66,6 @@ def get_cheapest_flights(start_location:str, destination_location:str, departure
         first_segment = segments[0]
         last_segment = segments[-1]
         
-        #itinerary = offer["itineraries"][0]["segments"]
-        #airline = itinerary["carrierCode"]
-        departure_time = itinerary["departure"]["at"]
-        arrival_time = itinerary["arrival"]["at"]
 
         flights.append({
             "airline": airline,
@@ -120,7 +116,7 @@ with open("prompts.yaml", 'r') as stream:
     
 agent = CodeAgent(
     model=model,
-    tools=[final_answer, get_cheapest_flights], ## add your tools here (don't remove final answer)
+    tools=[final_answer, get_cheapest_flights, web_search], ## add your tools here (don't remove final answer)
     max_steps=6,
     verbosity_level=1,
     grammar=None,
