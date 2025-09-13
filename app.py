@@ -3,10 +3,13 @@ import datetime
 import requests
 import pytz
 import yaml
+import os
 from tools.final_answer import FinalAnswerTool
 from tools.web_search import DuckDuckGoSearchTool
 
 from Gradio_UI import GradioUI
+amadeus_client_id = os.getenv("AMADEUS_CLIENT_ID")
+amadeus_client_secret = os.getenv("AMADEUS_CLIENT_SECRET")
 
 def get_access_token():
     """
@@ -15,8 +18,8 @@ def get_access_token():
     url="https://test.api.amadeus.com/v1/security/oauth2/token"
     payload = {
         "grant_type": "client_credentials",
-        "client_id": AMADEUS_CLIENT_ID,
-        "client_secret": AMADEUS_CLIENT_SECRET
+        "client_id": amadeus_client_id,
+        "client_secret": amadeus_client_secret
     }
     response = request.post(url, data=payload)
     response.raise_for_status()
